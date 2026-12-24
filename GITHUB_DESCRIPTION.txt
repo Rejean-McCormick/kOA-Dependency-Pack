@@ -1,0 +1,1 @@
+A reproducible workstation bootstrap for the kOA digital ecosystem. Installs runtimes, compilers, development tools and system prerequisites, then restores project-specific dependencies from existing manifests and lockfiles. Includes modular profiles, verification, dependency inventory and installation logs for fresh Windows and WSL environments.

@@ -1,0 +1,28 @@
+name: Validate dependency pack
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -v
+      - run: bash -n tools/install-linux-baseline.sh && bash -n tools/stage-informath.sh
+      - run: bash tools/install-linux-baseline.sh
+  powershell-plan:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PowerShell 7 parser and plan
+        shell: pwsh
+        run: ./tests/Test-PowerShell.ps1
+      - name: Windows PowerShell 5.1 parser and plan
+        shell: powershell
+        run: ./tests/Test-PowerShell.ps1

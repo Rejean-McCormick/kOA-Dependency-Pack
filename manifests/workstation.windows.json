@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "platform": "windows",
+  "profiles": {
+    "Core": [
+      "core"
+    ],
+    "Build": [
+      "core",
+      "build"
+    ],
+    "Infrastructure": [
+      "core",
+      "infrastructure"
+    ],
+    "Media": [
+      "core",
+      "media"
+    ],
+    "Full": [
+      "core",
+      "build",
+      "infrastructure",
+      "media"
+    ]
+  },
+  "packages": [
+    {
+      "id": "Git.Git",
+      "name": "Git",
+      "profiles": [
+        "core"
+      ],
+      "check": [
+        "git",
+        "--version"
+      ]
+    },
+    {
+      "id": "GitHub.cli",
+      "name": "GitHub CLI",
+      "profiles": [
+        "core"
+      ],
+      "check": [
+        "gh",
+        "--version"
+      ]
+    },
+    {
+      "id": "Microsoft.PowerShell",
+      "name": "PowerShell 7",
+      "profiles": [
+        "core"
+      ],
+      "check": [
+        "pwsh",
+        "--version"
+      ]
+    },
+    {
+      "id": "Microsoft.VisualStudioCode",
+      "name": "Visual Studio Code",
+      "profiles": [
+        "core"
+      ],
+      "check": [
+        "code.cmd",
+        "--version"
+      ]
+    },
+    {
+      "id": "astral-sh.uv",
+      "name": "uv Python manager",
+      "profiles": [
+        "core"
+      ],
+      "check": [
+        "uv",
+        "--version"
+      ]
+    },
+    {
+      "id": "Python.Python.3.12",
+      "name": "Native CPython 3.12 + py launcher compatibility",
+      "profiles": [
+        "core"
+      ],
+      "check": [
+        "py",
+        "-3.12",
+        "--version"
+      ],
+      "notes": "Compatibility runtime for existing Windows launchers; use uv-managed runtimes for per-project environments."
+    },
+    {
+      "id": "OpenJS.NodeJS.LTS",
+      "name": "Node.js LTS + npm",
+      "profiles": [
+        "core"
+      ],
+      "check": [
+        "node",
+        "--version"
+      ]
+    },
+    {
+      "id": "7zip.7zip",
+      "name": "7-Zip",
+      "profiles": [
+        "core"
+      ]
+    },
+    {
+      "id": "Microsoft.VisualStudio.2022.BuildTools",
+      "name": "MSVC C++ build tools and Windows SDK",
+      "profiles": [
+        "build"
+      ],
+      "override": "--wait --passive --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended",
+      "notes": "Large install; UAC/restart may be required. Existing installations may need workload modification manually."
+    },
+    {
+      "id": "Kitware.CMake",
+      "name": "CMake",
+      "profiles": [
+        "build"
+      ],
+      "check": [
+        "cmake",
+        "--version"
+      ]
+    },
+    {
+      "id": "Ninja-build.Ninja",
+      "name": "Ninja",
+      "profiles": [
+        "build"
+      ],
+      "check": [
+        "ninja",
+        "--version"
+      ]
+    },
+    {
+      "id": "Rustlang.Rustup",
+      "name": "Rustup / Cargo",
+      "profiles": [
+        "build"
+      ],
+      "check": [
+        "rustup",
+        "--version"
+      ],
+      "notes": "Per-repository rust-toolchain.toml remains authoritative."
+    },
+    {
+      "id": "Microsoft.OpenJDK.17",
+      "name": "OpenJDK 17",
+      "profiles": [
+        "build"
+      ],
+      "check": [
+        "java",
+        "-version"
+      ]
+    },
+    {
+      "id": "Schniz.fnm",
+      "name": "Fast Node Manager",
+      "profiles": [
+        "build"
+      ],
+      "check": [
+        "fnm",
+        "--version"
+      ],
+      "notes": "Optional version selection; does not override native Node or modify shells automatically."
+    },
+    {
+      "id": "Docker.DockerDesktop",
+      "name": "Docker Desktop",
+      "profiles": [
+        "infrastructure"
+      ],
+      "check": [
+        "docker",
+        "--version"
+      ],
+      "notes": "User must review Docker license terms and start Docker Desktop. WSL2 setup may require reboot."
+    },
+    {
+      "id": "SQLite.SQLite",
+      "name": "SQLite CLI",
+      "profiles": [
+        "infrastructure"
+      ],
+      "check": [
+        "sqlite3",
+        "--version"
+      ],
+      "notes": "Python includes sqlite3 independently of the CLI."
+    },
+    {
+      "id": "Gyan.FFmpeg",
+      "name": "FFmpeg",
+      "profiles": [
+        "media"
+      ],
+      "check": [
+        "ffmpeg",
+        "-version"
+      ]
+    },
+    {
+      "id": "Graphviz.Graphviz",
+      "name": "Graphviz",
+      "profiles": [
+        "media"
+      ],
+      "check": [
+        "dot",
+        "-V"
+      ]
+    }
+  ],
+  "managed_python": [
+    "3.11",
+    "3.12",
+    "3.14"
+  ],
+  "optional_legacy_python": [
+    "3.10"
+  ],
+  "pnpm_version": "10.20.0"
+}

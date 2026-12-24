@@ -1,0 +1,13 @@
+# Generated machine-local material (never commit)
+logs/
+cache/
+.venv/
+__pycache__/
+*.py[cod]
+node_modules/
+.env
+.env.*
+*.local.json
+*.zip
+*.tgz
+*.log
