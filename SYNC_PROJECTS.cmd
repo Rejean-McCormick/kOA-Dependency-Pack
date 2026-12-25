@@ -1,5 +1,6 @@
 @echo off
 setlocal
+chcp 65001 >nul
 if "%~1"=="" (
   echo Usage: SYNC_PROJECTS.cmd C:\mycode [--apply] [--allow-unlocked] [--allow-scripts]
   echo Default: read-only plan. Use --apply only for trusted projects.

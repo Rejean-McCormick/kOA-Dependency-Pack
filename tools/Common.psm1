@@ -16,6 +16,46 @@ function Update-KoaPath {
     }
     $env:Path = (@($parts | Where-Object { $_ } | Select-Object -Unique) -join ';')
 }
+function Repair-KoaGraphvizPath {
+    # Only use existing Graphviz installations under standard Program Files roots.
+    if (Get-Command dot.exe -CommandType Application -ErrorAction SilentlyContinue) { return $true }
+    $roots = @($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:ProgramW6432) |
+        Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Container) } | Select-Object -Unique
+    $bins = @(
+        foreach ($root in $roots) {
+            foreach ($dir in @(Get-ChildItem -LiteralPath $root -Directory -Filter 'Graphviz*' -ErrorAction SilentlyContinue)) {
+                $bin = Join-Path $dir.FullName 'bin'
+                if (Test-Path -LiteralPath (Join-Path $bin 'dot.exe') -PathType Leaf) { $bin }
+            }
+        }
+    ) | Select-Object -Unique
+    $bins = @($bins | Where-Object { $_ })
+    if ($bins.Count -ne 1) {
+        Write-Warning "Expected one installed Graphviz bin directory, found $($bins.Count). Review the PATH manually."
+        return $false
+    }
+    $bin = $bins[0]
+    try {
+        $old = [Environment]::GetEnvironmentVariable('Path','User')
+        $parts = @($old -split ';' | Where-Object { $_ })
+        if ($parts -notcontains $bin) {
+            [Environment]::SetEnvironmentVariable('Path', (($parts + $bin) -join ';'), 'User')
+        }
+        Update-KoaPath
+        Write-Host "Graphviz user PATH configured: $bin"
+        return [bool](Get-Command dot.exe -CommandType Application -ErrorAction SilentlyContinue)
+    } catch {
+        Write-Warning "Could not configure Graphviz PATH: $($_.Exception.Message)"
+        return $false
+    }
+}
+function Show-KoaCommandCandidates {
+    param([string]$Command)
+    $sources = @(Get-Command $Command -CommandType Application -All -ErrorAction SilentlyContinue | ForEach-Object { $_.Source } | Select-Object -Unique)
+    if ($sources.Count -gt 1) {
+        Write-Warning "Multiple $Command executables detected. First on PATH: $($sources[0]). Alternatives: $($sources[1..($sources.Count - 1)] -join '; ')"
+    }
+}
 function Invoke-KoaNative {
     param([string]$Command, [string[]]$Arguments)
     $exe = Get-Command $Command -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -47,4 +87,4 @@ function Write-KoaJson {
     param($Data,[string]$Path)
     $Data | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath $Path -Encoding UTF8
 }
-Export-ModuleMember -Function Get-KoaConfig,Update-KoaPath,Invoke-KoaNative,Get-KoaPackages,New-KoaLogDirectory,Write-KoaJson
+Export-ModuleMember -Function Get-KoaConfig,Update-KoaPath,Repair-KoaGraphvizPath,Show-KoaCommandCandidates,Invoke-KoaNative,Get-KoaPackages,New-KoaLogDirectory,Write-KoaJson

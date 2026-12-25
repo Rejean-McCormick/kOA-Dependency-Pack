@@ -1,7 +1,10 @@
 #requires -Version 5.1
 [CmdletBinding()]
-param([ValidateSet('Core','Build','Infrastructure','Media','Full')][string]$Profile='Full',[switch]$IncludeGF,[switch]$CheckDockerEngine)
+param([ValidateSet('Core','Build','Infrastructure','Media','Full')][string]$Profile='Full',[switch]$IncludeGF,[switch]$CheckDockerEngine,[switch]$LegacyPython)
 $ErrorActionPreference = 'Stop'
+# WinGet and redirected GUI output use UTF-8 where supported.
+$OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+try { [Console]::OutputEncoding = $OutputEncoding } catch { }
 Import-Module (Join-Path $PSScriptRoot 'tools/Common.psm1') -Force
 $config = Get-KoaConfig $PSScriptRoot
 $logDir = New-KoaLogDirectory $PSScriptRoot 'verify'
@@ -16,6 +19,8 @@ function Test-Tool([string]$Id,[string]$Command,[string[]]$ArgsList) {
 Start-Transcript -Path (Join-Path $logDir 'verify.log') | Out-Null
 try {
     Update-KoaPath
+    Show-KoaCommandCandidates 'uv.exe'
+    Show-KoaCommandCandidates 'pwsh.exe'
     Test-Tool 'winget' 'winget.exe' @('--version')
     foreach ($pkg in @(Get-KoaPackages $config $Profile)) {
         if ($pkg.PSObject.Properties['check']) {
@@ -27,10 +32,14 @@ try {
     }
     Test-Tool 'npm' 'npm.cmd' @('--version')
     Test-Tool 'pnpm' 'pnpm.cmd' @('--version')
-    foreach ($v in @($config.managed_python)) {
+    $versions = @($config.managed_python)
+    if ($LegacyPython) { $versions += @($config.optional_legacy_python) }
+    foreach ($v in $versions) {
         Test-Tool "uv-python-$v" 'uv.exe' @('python','find','--managed-python','--no-python-downloads',[string]$v)
     }
     if ($Profile -in @('Build','Full')) {
+        Test-Tool 'rustc' 'rustc.exe' @('--version')
+        Test-Tool 'cargo' 'cargo.exe' @('--version')
         $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
         if (Test-Path -LiteralPath $vswhere) {
             $msvc = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
@@ -44,8 +53,12 @@ try {
         $rgl = $env:GF_LIB_PATH
         if (-not $rgl) { $rgl = [Environment]::GetEnvironmentVariable('GF_LIB_PATH','User') }
         $rglOK = $false
-        if ($rgl) { $rglOK = @($rgl -split ';' | Where-Object { Test-Path -LiteralPath $_ -PathType Container }).Count -gt 0 }
-        $results.Add([pscustomobject]@{id='gf-rgl-path';status=$(if($rglOK){'path_detected'}else{'missing_or_failed'});exit_code=$(if($rglOK){0}else{1})})
+        if ($rgl) {
+            foreach ($folder in @($rgl -split ';' | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Container) })) {
+                if (Get-ChildItem -LiteralPath $folder -Filter '*.gfo' -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1) { $rglOK = $true; break }
+            }
+        }
+        $results.Add([pscustomobject]@{id='gf-rgl-path';status=$(if($rglOK){'compiled_grammars_detected'}else{'missing_or_failed'});exit_code=$(if($rglOK){0}else{1})})
         if (-not $rglOK) { $fail++ }
     }
     if ($CheckDockerEngine) { Test-Tool 'docker-engine' 'docker' @('info','--format','{{.ServerVersion}}') }

@@ -12,6 +12,9 @@ param(
     [switch]$Yes
 )
 $ErrorActionPreference = 'Stop'
+# WinGet and redirected GUI output use UTF-8 where supported.
+$OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+try { [Console]::OutputEncoding = $OutputEncoding } catch { }
 Import-Module (Join-Path $PSScriptRoot 'tools/Common.psm1') -Force
 $config = Get-KoaConfig $PSScriptRoot
 $packages = @(Get-KoaPackages $config $Profile)
@@ -29,7 +32,11 @@ if ($env:OS -ne 'Windows_NT') { throw 'This entry point requires Windows. See do
 if (-not (Get-Command winget.exe -CommandType Application -ErrorAction SilentlyContinue)) {
     throw 'WinGet is missing. Install/update Microsoft App Installer from Microsoft Store, then reopen the terminal.'
 }
-if ($ProjectRoot -and -not (Test-Path -LiteralPath $ProjectRoot -PathType Container)) { throw 'ProjectRoot must be an existing directory.' }
+if ($ProjectRoot) {
+    if (-not (Test-Path -LiteralPath $ProjectRoot -PathType Container)) { throw 'ProjectRoot must be an existing directory.' }
+    $resolvedRoot = (Resolve-Path -LiteralPath $ProjectRoot).Path
+    if ($resolvedRoot.TrimEnd('\') -eq [IO.Path]::GetPathRoot($resolvedRoot).TrimEnd('\')) { throw 'Choose a project folder, not a drive root.' }
+}
 if (-not $Yes) {
     Write-Host ''
     Write-Host 'This will download/install software using WinGet, uv and npm. Third-party license agreements apply.' -ForegroundColor Yellow
@@ -72,6 +79,10 @@ try {
         if ($code -eq 0) { Add-Result $p.id 'installed_or_present' $code }
         else { Add-Result $p.id 'failed' $code }
     }
+    if (@($packages | Where-Object { $_.id -eq 'Graphviz.Graphviz' }).Count -gt 0) {
+        if (Repair-KoaGraphvizPath) { Add-Result 'graphviz-path' 'present' 0 }
+        else { Add-Result 'graphviz-path' 'pending' 2 }
+    }
     foreach ($v in $python) {
         $code = Invoke-KoaNative 'uv.exe' @('python','install',[string]$v)
         if ($code -eq 0) { Add-Result "python-$v" 'installed_or_present' 0 } else { Add-Result "python-$v" 'failed' $code }
@@ -97,7 +108,10 @@ try {
     } else {
         Write-Host 'GF / RGL: run Install.ps1 -InstallGF when desired. See docs/SPECIALIZED.md.'
     }
-    if ($ProjectRoot) {
+    if ($ProjectRoot -and $failed -gt 0) {
+        Write-Warning 'Project restoration skipped because system installation failed. Repair and rerun.'
+        Add-Result 'project-sync' 'pending' 2
+    } elseif ($ProjectRoot) {
         $path = (Resolve-Path -LiteralPath $ProjectRoot).Path
         $syncArgs = @('run','--no-project','--python','3.12','python',(Join-Path $PSScriptRoot 'tools/koa_projects.py'),$path,'--apply','--report',(Join-Path $logDir 'projects.json'))
         if ($AllowUnlocked) { $syncArgs += '--allow-unlocked' }

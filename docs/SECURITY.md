@@ -2,6 +2,7 @@
 
 - Review `manifests/workstation.windows.json` and `PLAN.cmd` before installation. WinGet requests exact identifiers from its official configured community source; verify publishers and license terms on the target machine with `winget show --id ID --exact --source winget`.
 - Python distributions come from uv/its configured sources; npm packages from the user's configured registry. Repository locks hold project dependencies; third-party tools and metadata remain untrusted until verified. No credentials are requested, copied or committed.
+- START.cmd can remove the Internet zone mark from the five specific pack PowerShell files only after explicit review and confirmation. The GUI and CLI request RemoteSigned for their PowerShell processes; organizational restrictions still apply.
 - No elevation bypass, permanent execution-policy changes, blanket upgrades, scheduled tasks, automatic Git actions, database startup, or service configuration are performed.
 - Third-party win32 installers may require elevation and may make their own system changes; some desktop apps or runtimes require restart and license review. Review Docker Desktop licensing for your use.
 - Locked does not mean risk-free: reviewed repository code and installation backends can execute code. JS lifecycle scripts are off unless explicitly enabled. Unlocked Python/npm resolution is opt-in.

@@ -2,6 +2,9 @@
 [CmdletBinding()]
 param([switch]$Yes,[string]$GFZip,[string]$GFSha256,[string]$RGLZip,[string]$RGLSha256)
 $ErrorActionPreference = 'Stop'
+# WinGet and redirected GUI output use UTF-8 where supported.
+$OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+try { [Console]::OutputEncoding = $OutputEncoding } catch { }
 $ProgressPreference = 'SilentlyContinue'
 $base = Join-Path $env:LOCALAPPDATA 'kOA/DependencyPack'
 $gfVersion = '3.12'
@@ -82,4 +85,3 @@ try {
 } finally {
     Remove-Item -LiteralPath $temp -Recurse -Force -ErrorAction SilentlyContinue
 }
-
