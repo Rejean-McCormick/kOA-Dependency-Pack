@@ -4,8 +4,8 @@
 
 The graphical launcher separates workstation provisioning from restoring project dependencies.
 
-- **Scan & select projects** performs a read-only scan. Filter by path, manager, platform, status or reason. Choose ready tasks individually (Ctrl/Shift click), or **Select all ready**, then **Use selection**. Manual tasks cannot be installed through selection. A selection is invalidated when the root, unlocked mode, lifecycle-script mode or reference inclusion changes.
-- **Install everything** installs the selected workstation profile and restores reviewed project tasks, then verifies the workstation. Leave the projects folder blank for workstation tooling only.
+- **Scan** performs a read-only scan. Filter by path, manager, platform, status or reason. Check ready tasks in the first column (or press Space on the focused row), or **Select all ready**. Filters never discard chosen IDs. The selection count is always visible. Manual tasks cannot be installed through selection. A selection is invalidated when the root, unlocked mode, lifecycle-script mode or reference inclusion changes.
+- **Install & verify** installs the selected workstation profile and restores reviewed project tasks, then verifies the workstation. With no selected tasks, the explicit confirmation describes workstation-only provisioning, even if a folder is filled.
 - **Restore selected** runs only the project restoration, not WinGet, runtime installation or GF provisioning; use it on a previously provisioned machine.
 - **Retry failed…** reads a previous `logs/install-*/projects.json` report (schema 1 or 2). It requires the same project root; only rows with status `failed` contribute candidate job IDs. Commands are rebuilt from current manifests and policy, never replayed from a report. Missing, excluded or incompatible tasks are reported without forced execution. Fix a project's underlying manifest, lock, permission or platform issue before retrying.
 - `projects.json` schema 2 contains task IDs, host/platform, each status, exit codes, optional audit results, and unmatched retry records. Logs stay local; they may contain private paths and registry metadata.
@@ -32,7 +32,7 @@ The selection file is JSON with `schema_version: 1`, the resolved `root` path, a
 
 Hidden folders, node_modules, venvs, generated artifacts, docs, examples and test directories remain excluded. Nested reference folders (`_references`, `references`) and names containing backup/archive tokens such as `Khorus-backup-20261208-155127` are excluded by default.
 
-Only enable **Include reference folders** (or `--include-references`) if you intentionally want to restore reference projects. Backup/archive names remain excluded during parent-folder scanning; choosing one directly as the root is a deliberate override.
+Only enable **Include reference folders** under **Settings** (or `--include-references`) if you intentionally want to restore reference projects. Backup/archive names remain excluded during parent-folder scanning; choosing one directly as the root is a deliberate override.
 
 Cargo workspaces are restored at their root for explicitly declared members/exclusions and explicit member pointers. TOML parsing catches invalid member manifests before running Cargo. Dynamic or implicit workspace membership, out-of-tree members, and complicated workspaces still require review with Cargo itself; do not treat the scanner as a full Cargo metadata implementation.
 
@@ -54,6 +54,6 @@ The scanner needs Python 3.11+ (tomllib). Review the plan before `--apply`. The 
 
 ## npm/pnpm vulnerability audit
 
-**Audit npm/pnpm** is an opt-in structured query for successfully restored npm/pnpm tasks. It sends dependency metadata to the configured package registry. Reports include severity counts and available package/advisory details, or an explicit unavailable status. Findings/clear/unavailable counts summarize project tasks, not globally unique vulnerabilities. This does not change the success status of the installation. The pack never runs `npm audit fix`, `--force`, or any automatic vulnerability repair. Standard npm installation commands may also have their own built-in audit behavior.
+**Audit npm / pnpm** under **Settings** is an opt-in structured query for successfully restored npm/pnpm tasks. It sends dependency metadata to the configured package registry. Reports include severity counts and available package/advisory details, or an explicit unavailable status. Findings/clear/unavailable counts summarize project tasks, not globally unique vulnerabilities. This does not change the success status of the installation. The pack never runs `npm audit fix`, `--force`, or any automatic vulnerability repair. Standard npm installation commands may also have their own built-in audit behavior.
 
 Review the results in `projects.json` and address vulnerabilities in the owning repository. An audit with no reported findings is not a security certification. No Python/Rust vulnerability scanner or external tool is silently installed.

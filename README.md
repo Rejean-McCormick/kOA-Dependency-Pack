@@ -2,7 +2,7 @@
 
 **A reproducible workstation bootstrap for the kOA digital ecosystem.**
 
-Version 0.1.3 · Windows-first · Debian/Ubuntu/WSL companion · Online installer
+Version 0.1.4 · Windows-first · Debian/Ubuntu/WSL companion · Online installer
 
 One repository for provisioning a new development workstation, then resolving dependencies from real project manifests. Python does not need to be installed beforehand. This is a bootstrapper and a manifest catalogue, not a bundled redistribution of third-party installers.
 
@@ -11,9 +11,10 @@ One repository for provisioning a new development workstation, then resolving de
 1. Install Windows updates and make sure **App Installer / WinGet** is available (`winget --version`). Use x64 Windows for the Full profile (GF binary).
 2. Download the repository ZIP, review the scripts and the manifest, and extract it into a writable directory. You can also clone it after installing Git.
 3. On a new PC, double-click **`START.cmd`**. It offers to unblock the pack's own downloaded PowerShell scripts after you review the trusted source, installs native Python 3.12 with WinGet if the GUI runtime is missing, and opens the root **`Launcher.pyw`**. If Python 3.12+ with Tkinter is already available, you can open `Launcher.pyw` directly. Before running a plan, verification or install, it checks PowerShell policy and offers to unblock only the pack scripts marked as Internet downloads, after explicit source review.
-4. The graphical launcher defaults to **Full**. Click **Preview** for the package plan. Optional: choose a folder containing trusted source repositories, click **Scan & select projects**, and review the list. Select individual ready tasks or use **Select all ready**; manual and incompatible projects are not installed.
-5. Click **Install everything** and confirm. It provisions workstation tools, optionally restores the reviewed project selection, then runs verification automatically. For an already provisioned workstation, use **Restore selected** to skip all system installations. Confirm any Windows publisher/UAC prompts. A restart, manual license decision, or service setup may still be required.
+4. The graphical launcher defaults to **Full**. Click **Preview plan** for the package plan. Optional: choose a folder containing trusted source repositories, click **Scan**, and review the list. Check individual ready tasks in the integrated table (first column or Space), or use **Select all ready**; manual and incompatible projects are not installed.
+5. Click **Install & verify** and confirm. It provisions workstation tools, optionally restores the reviewed project selection, then runs verification automatically. For an already provisioned workstation, use **Restore selected** to skip all system installations. Confirm any Windows publisher/UAC prompts. A restart, manual license decision, or service setup may still be required.
 6. Review the status and open the logs. To resume failed project restorations, click **Retry failed…** and choose the previous `projects.json` report (v0.1.x legacy reports are accepted). The scanner rebuilds commands from present manifests; it does not replay saved commands. Existing WinGet tools and managed Python runtimes are preserved where possible.
+7. The activity area shows actual phase outcomes and exit codes; **Show log** reveals the streamed output, and **Open logs** opens the full receipts. Optional advanced behavior is under **Settings** and defaults off; theme and last folder are remembered locally. No task runs automatically. See [UI design](docs/UI_DESIGN.md).
 
 **Console fallback (works before Python is installed):** use `PLAN.cmd`, `INSTALL_ALL.cmd` and `VERIFY_ALL.cmd`. After restoring your source repositories, you can use `SYNC_PROJECTS.cmd C:\mycode` for a plan and `SYNC_PROJECTS.cmd C:\mycode --apply` to restore their locked dependencies. Use `--allow-unlocked` and `--allow-scripts` only after review. The equivalent GUI options default to off.
 

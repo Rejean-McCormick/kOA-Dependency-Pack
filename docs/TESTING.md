@@ -1,12 +1,19 @@
-# Validation status (0.1.3)
+# Validation status (0.1.4)
 
 ## Executed in the build workspace
 
-- Python standard-library unit tests: **36 passed** (including workspace, exclusion, platform, selection, legacy retry, audit, and project-only dispatch tests). Coverage includes profile/description manifest assertions, locked restore planning, skipped directories, conservative workspace roots, conflicting managers, unlocked opt-in, plan without subprocess execution, mocked apply exit statuses, and non-overwriting JSON reports.
+- Python standard-library unit tests: **45 passed** (including workspace, exclusion, platform, selection, legacy retry, audit, and project-only dispatch tests). Coverage includes profile/description manifest assertions, locked restore planning, skipped directories, conservative workspace roots, conflicting managers, unlocked opt-in, plan without subprocess execution, mocked apply exit statuses, and non-overwriting JSON reports.
 - Python source compilation: passed.
 - Bash syntax checks on both specialist/Linux helper scripts: passed.
 - Linux APT baseline plan (no installation): passed.
 - ZIP CRC and content listing: checked at packaging.
+
+## v0.1.4 validation and remaining acceptance
+
+- Native-launcher selection/model, semantic theme tokens, historical report parsing, preference safety, and mocked worker tests pass. Tests check that declined preflight never spawns a command, and that a failure in one phase is not concealed by a later successful phase.
+- Source compilation and package integrity checks are run in the Linux build workspace. A graphical display could not be initialized under the workspace restrictions, so native visual/layout validation is still pending on Windows. PowerShell parser and actual Windows installations have not been run here.
+- On Windows open Launcher.pyw, change theme, resize the main workspace, scan a synthetic folder, filter the selected tasks, confirm that sensitive Settings reset on reopening, and preview each profile. Validate the activity/log panel during long operations, actual decoded output, phase exit codes, and pending/manual messages. Test the scoped unblocking confirmation, both decline and accept after source review.
+- The new visual layer does not change package definitions or restore commands. Do not interpret a passing headless regression suite as clean-machine qualification or a full Facet visual compliance audit.
 
 ## First real Windows deployment (0.1.0, with fixes)
 

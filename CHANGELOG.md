@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.4 — 2026-12-24
+
+- Rebuild the native launcher as a single Facet workspace using the supplied appearance registry and kOA logo; add light and dark themes.
+- Integrate a persistent selection table, filters, visible readiness, and row reasons. Separate system installation from project restoration without a competing dialog.
+- Move optional security-sensitive controls into Settings; only appearance and last folder persist locally.
+- Run script preflight and local discovery off the GUI thread; request scoped unblocking on the UI thread after explicit approval.
+- Batch live output updates, bound the displayed log, retain the full on-disk operation log, and display real phase outcomes and historical verification/restoration summaries.
+- Retain root Launcher.pyw, START.cmd, scoped execution policy, manifests, project retry and audit functionality.
+- Extend model/worker regression tests.
+
 ## 0.1.3 — 2026-12-24
 
 - Select ready dependency tasks in the root graphical launcher, filter the scan, and restore only the selection without provisioning system packages.

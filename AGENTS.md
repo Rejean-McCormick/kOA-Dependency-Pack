@@ -8,3 +8,5 @@
 - Record clean Windows validation and supported architectures in docs/TESTING.md; do not claim qualification without evidence.
 
 - Rebuild commands from current manifests during selection/retry; never execute commands read from reports. Keep structured audits opt-in and read-only with respect to project dependency definitions.
+
+- Native UI: use the supplied Facet semantic appearance registry at assets/appearance.json, keep the supplied logo unchanged, and use a single workflow with opt-in advanced settings.
