@@ -1,8 +1,8 @@
-# Validation status (0.1.1)
+# Validation status (0.1.3)
 
 ## Executed in the build workspace
 
-- Python standard-library unit tests: **15 passed** (9 base tests and 6 launcher command-builder tests). Coverage includes profile/description manifest assertions, locked restore planning, skipped directories, conservative workspace roots, conflicting managers, unlocked opt-in, plan without subprocess execution, mocked apply exit statuses, and non-overwriting JSON reports.
+- Python standard-library unit tests: **36 passed** (including workspace, exclusion, platform, selection, legacy retry, audit, and project-only dispatch tests). Coverage includes profile/description manifest assertions, locked restore planning, skipped directories, conservative workspace roots, conflicting managers, unlocked opt-in, plan without subprocess execution, mocked apply exit statuses, and non-overwriting JSON reports.
 - Python source compilation: passed.
 - Bash syntax checks on both specialist/Linux helper scripts: passed.
 - Linux APT baseline plan (no installation): passed.
@@ -11,6 +11,21 @@
 ## First real Windows deployment (0.1.0, with fixes)
 
 On Windows 11 x64 the user reported successful package installs, corrected the GF archive name to `gf-3.12-windows.zip`, installed GF 3.12/RGL, and manually registered Graphviz's bin directory in the user PATH. Their final `VERIFY_ALL.cmd` reported **zero failed probes and exit code 0**. This validates the reported workstation tool detection, not a clean-machine test of 0.1.1 or every project.
+
+## Second Windows report (0.1.1)
+
+Direct Launcher.pyw opened successfully on the user's machine. Installation and verification were both blocked before script execution by Windows' unsigned-script restriction after the ZIP update. v0.1.2 added a scoped, confirmation-based preflight to the GUI. The subsequent real workstation log confirmed successful script unblocking, zero failed system probes, 54 completed project tasks, 5 failed project tasks, and 310 manual tasks. This is evidence of the reported workstation, not a clean-machine installation qualification. Test a newly downloaded ZIP (with Internet zone markers) by opening Launcher.pyw directly, first declining unblocking and then accepting after source review; verify it does not change persistent policy. Also test an enforced signed-only policy and the already-unblocked case.
+
+## v0.1.3 changes to test on Windows
+
+- Open a newly extracted ZIP directly via Launcher.pyw; confirm the established preflight.
+- Scan a trusted sample folder containing active projects, dated backups, references, a Cargo workspace with optional exclusions and a Linux-only declaration.
+- Review and filter the selection table. Restore one ready task only, then verify no WinGet installation commands run. Change a setting and ensure the prior selection is invalidated.
+- Load a v0.1.2 apply report in Retry failed; confirm completed and newly excluded tasks do not execute. Check the unmatched list and pending result.
+- On trusted npm/pnpm projects, opt in to audits and confirm counts/details or an explicit unavailable status; never run audit fix.
+- Repeat Preview and full verification separately.
+
+The v0.1.3 GUI/wrapper and native audit requests have not been exercised in real Windows here; regression tests use synthetic projects and mocked subprocess results. Complex Cargo membership and platform-specific native compilation still require upstream tools/project tests.
 
 ## v0.1.1 changes to test
 

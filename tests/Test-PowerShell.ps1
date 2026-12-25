@@ -17,4 +17,6 @@ if (@(Get-KoaPackages $config 'Core').Count -ge $config.packages.Count) { throw 
 $exe = (Get-Process -Id $PID).Path
 & $exe -NoProfile -File (Join-Path $root 'Install.ps1') -Profile Full -InstallGF -Plan
 if ($LASTEXITCODE -ne 0) { throw 'Plan failed' }
-Write-Host 'PowerShell syntax, profile and read-only plan checks passed.'
+$projectPlan = & $exe -NoProfile -File (Join-Path $root 'Install.ps1') -ProjectOnly -ProjectRoot $root -Plan
+if ($LASTEXITCODE -ne 0 -or ($projectPlan -join "`n") -notmatch 'project restoration only' -or ($projectPlan -join "`n") -match 'WinGet packages:') { throw 'Project-only plan failed' }
+Write-Host 'PowerShell syntax, profile and project-only read-only plan checks passed.' 

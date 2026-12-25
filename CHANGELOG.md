@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.3 — 2026-12-24
+
+- Select ready dependency tasks in the root graphical launcher, filter the scan, and restore only the selection without provisioning system packages.
+- Retry failed tasks from legacy/current JSON apply reports by stable job identity and current manifests; report jobs no longer discoverable.
+- Skip named backup/archive directories and nested reference trees by default.
+- Parse explicit Cargo workspace members/exclusions and package workspace references; detect invalid member manifests before fetch.
+- Respect explicit inherited platform policies, npm OS restrictions, and simple uv target environment declarations.
+- Optional structured npm/pnpm vulnerability audit by task, separate from restoration result; never runs audit fix.
+- Extend regression tests and Windows CI plan checks.
+
+## 0.1.2 — 2026-12-24
+
+- Direct `Launcher.pyw` launches now perform an execution-policy preflight before any plan, install or verify action.
+- With explicit source-review confirmation, remove Internet zone markers only from the five fixed pack scripts; recheck before executing. No persistent policy change and no override of a signed-only or restricted effective policy.
+- Fall back to Windows console decoding for early PowerShell errors that occur before the scripts configure UTF-8.
+- Add consent, policy, scope and error-path regression tests.
+
 ## 0.1.1 — 2026-12-24
 
 - Root `Launcher.pyw`: no third-party GUI libraries, Full profile by default, preview, install/restore, verification and streamed logs.

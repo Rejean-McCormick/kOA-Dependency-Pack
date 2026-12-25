@@ -6,3 +6,5 @@
 - Keep Windows and Linux environments separate. Do not weaken machine-wide execution policy.
 - Run `python -m unittest discover -s tests -v`, PowerShell parser checks and the read-only Windows profile plan before committing. A dry run is not an end-to-end install test.
 - Record clean Windows validation and supported architectures in docs/TESTING.md; do not claim qualification without evidence.
+
+- Rebuild commands from current manifests during selection/retry; never execute commands read from reports. Keep structured audits opt-in and read-only with respect to project dependency definitions.

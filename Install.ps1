@@ -7,6 +7,11 @@ param(
     [switch]$LegacyPython,
     [switch]$InstallGF,
     [string]$ProjectRoot,
+    [switch]$ProjectOnly,
+    [string]$SelectionFile,
+    [string]$RetryReport,
+    [switch]$AuditProjects,
+    [switch]$IncludeReferences,
     [switch]$AllowUnlocked,
     [switch]$AllowProjectScripts,
     [switch]$Yes
@@ -20,16 +25,28 @@ $config = Get-KoaConfig $PSScriptRoot
 $packages = @(Get-KoaPackages $config $Profile)
 $python = @($config.managed_python)
 if ($LegacyPython) { $python += @($config.optional_legacy_python) }
-Write-Host "kOA Dependency Pack - profile $Profile"
-Write-Host "WinGet packages: $($packages.Count)"
-foreach ($p in $packages) { Write-Host ("  {0,-44} {1}" -f $p.id,$p.name) }
-Write-Host "uv-managed CPython: $($python -join ', ')"
-Write-Host "pnpm baseline: $($config.pnpm_version)"
-if ($InstallGF) { Write-Host 'Grammatical Framework 3.12 and pinned RGL release (verified archives)' }
+if ($ProjectOnly) {
+    Write-Host 'kOA Dependency Pack - project restoration only (no system installation)'
+} else {
+    Write-Host "kOA Dependency Pack - profile $Profile"
+    Write-Host "WinGet packages: $($packages.Count)"
+    foreach ($p in $packages) { Write-Host ("  {0,-44} {1}" -f $p.id,$p.name) }
+    Write-Host "uv-managed CPython: $($python -join ', ')"
+    Write-Host "pnpm baseline: $($config.pnpm_version)"
+    if ($InstallGF) { Write-Host 'Grammatical Framework 3.12 and pinned RGL release (verified archives)' }
+}
 if ($ProjectRoot) { Write-Host "Dependency sync root: $ProjectRoot" }
+if (($ProjectOnly -or $SelectionFile -or $RetryReport -or $AuditProjects) -and -not $ProjectRoot) { throw 'Project root required.' }
+if ($SelectionFile -and $RetryReport) { throw 'Select jobs OR retry a report, not both.' }
+foreach ($file in @($SelectionFile,$RetryReport)) {
+    if ($file -and -not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Selection/retry file missing: $file" }
+}
+if ($SelectionFile) { Write-Host "Reviewed selection: $SelectionFile" }
+if ($RetryReport) { Write-Host "Retry failed jobs from: $RetryReport" }
+if ($AuditProjects) { Write-Host 'Optional npm/pnpm vulnerability audit enabled; no fixes.' }
 if ($Plan) { Write-Host 'Plan only. No downloads or changes.'; exit 0 }
 if ($env:OS -ne 'Windows_NT') { throw 'This entry point requires Windows. See docs/WSL.md for Linux.' }
-if (-not (Get-Command winget.exe -CommandType Application -ErrorAction SilentlyContinue)) {
+if (-not $ProjectOnly -and -not (Get-Command winget.exe -CommandType Application -ErrorAction SilentlyContinue)) {
     throw 'WinGet is missing. Install/update Microsoft App Installer from Microsoft Store, then reopen the terminal.'
 }
 if ($ProjectRoot) {
@@ -39,8 +56,14 @@ if ($ProjectRoot) {
 }
 if (-not $Yes) {
     Write-Host ''
-    Write-Host 'This will download/install software using WinGet, uv and npm. Third-party license agreements apply.' -ForegroundColor Yellow
-    Write-Host 'Full includes Docker Desktop and Visual Studio Build Tools; admin prompts and a reboot may occur.'
+    if ($ProjectOnly) {
+        Write-Host 'Restoring selected project dependencies only; no system packages will be installed.' -ForegroundColor Yellow
+    } else {
+        Write-Host 'This will download/install software using WinGet, uv and npm. Third-party license agreements apply.' -ForegroundColor Yellow
+        Write-Host 'Full includes Docker Desktop and Visual Studio Build Tools; admin prompts and a reboot may occur.'
+    }
+    if ($AuditProjects) { Write-Host 'Audit sends dependency metadata to configured npm/pnpm registries.' }
+
     if ($ProjectRoot) { Write-Host 'Project sync may rebuild local .venv/node_modules; unlocked resolution and JS lifecycle scripts are opt-in.' }
     if ((Read-Host 'Continue? Type YES') -cne 'YES') { Write-Host 'Cancelled.'; exit 0 }
 }
@@ -57,6 +80,7 @@ function Add-Result([string]$Id,[string]$Status,[int]$Code) {
 Start-Transcript -Path (Join-Path $logDir 'install.log') | Out-Null
 try {
     Update-KoaPath
+    if (-not $ProjectOnly) {
     foreach ($p in $packages) {
         $argsList = @('install','--id',[string]$p.id,'--exact','--source','winget','--accept-source-agreements','--accept-package-agreements','--silent','--disable-interactivity')
         if (-not $Update) { $argsList += '--no-upgrade' }
@@ -108,6 +132,7 @@ try {
     } else {
         Write-Host 'GF / RGL: run Install.ps1 -InstallGF when desired. See docs/SPECIALIZED.md.'
     }
+    } # end workstation provisioning; project-only mode skips all of it.
     if ($ProjectRoot -and $failed -gt 0) {
         Write-Warning 'Project restoration skipped because system installation failed. Repair and rerun.'
         Add-Result 'project-sync' 'pending' 2
@@ -116,6 +141,10 @@ try {
         $syncArgs = @('run','--no-project','--python','3.12','python',(Join-Path $PSScriptRoot 'tools/koa_projects.py'),$path,'--apply','--report',(Join-Path $logDir 'projects.json'))
         if ($AllowUnlocked) { $syncArgs += '--allow-unlocked' }
         if ($AllowProjectScripts) { $syncArgs += '--allow-scripts' }
+        if ($SelectionFile) { $syncArgs += @('--selection',(Resolve-Path -LiteralPath $SelectionFile).Path) }
+        if ($RetryReport) { $syncArgs += @('--retry-report',(Resolve-Path -LiteralPath $RetryReport).Path) }
+        if ($AuditProjects) { $syncArgs += '--audit' }
+        if ($IncludeReferences) { $syncArgs += '--include-references' }
         $code = Invoke-KoaNative 'uv.exe' $syncArgs
         if ($code -eq 0) { Add-Result 'project-sync' 'completed' 0 }
         elseif ($code -eq 2) { Add-Result 'project-sync' 'pending' $code }
