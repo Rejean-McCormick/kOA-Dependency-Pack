@@ -50,7 +50,7 @@ try {
     $gfDest = Join-Path $base "gf-$gfVersion"
     $rglDest = Join-Path $base "gf-rgl-$rglTag"
     if (-not (Test-Path -LiteralPath $gfDest)) {
-        $zip = Get-VerifiedArchive 'GrammaticalFramework/gf-core' 'release-3.12' '^gf-3\.12-bin-windows\.zip$' $GFZip $GFSha256 $temp
+        $zip = Get-VerifiedArchive 'GrammaticalFramework/gf-core' 'release-3.12' '^gf-3\.12-windows\.zip$' $GFZip $GFSha256 $temp
         $stage = Join-Path $temp 'gf'
         Expand-SafeZip $zip $stage
         $exe = @(Get-ChildItem -LiteralPath $stage -Filter 'gf.exe' -Recurse -File)
@@ -82,3 +82,4 @@ try {
 } finally {
     Remove-Item -LiteralPath $temp -Recurse -Force -ErrorAction SilentlyContinue
 }
+
